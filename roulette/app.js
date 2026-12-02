@@ -1,4 +1,4 @@
-/* 잠만보 순서 룰렛 v2.5.0 — 화면·카메라·효과·소리 (물리는 engine.js)
+/* 잠만보 순서 룰렛 — 화면·카메라·효과·소리 (물리는 engine.js)
  * - 서버·DB 없음. 명단·설정만 이 기기 localStorage 에 저장 (jmb_rl_*)
  * - 그리기 최적화: 코스(움직이지 않는 것)는 한 번만 그려 둔 그림(오프스크린 캔버스)을 잘라 붙임,
  *   구슬은 색깔별 미리 그린 그림(스프라이트), 움직이는 것(풍차·문·반짝임·구슬·효과)만 매 프레임 그림
@@ -10,14 +10,14 @@
   if (!E) return;
   var W = E.W, R = E.R;
   var $ = function (id) { return document.getElementById(id); };
-  var VER = '2.6.1';
+  var VER = '3.2.0';
   if (window.JMB_GVER) JMB_GVER(VER);
 
   /* ---------- 저장 ---------- */
   var KEY = { names: 'jmb_rl_names', recent: 'jmb_rl_recent', opt: 'jmb_rl_opt' };
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  var OPT = Object.assign({ mode: 'order', course: 'normal', sound: true, speed: 1 }, lsGet(KEY.opt, {}));
+  var OPT = Object.assign({ mode: 'order', course: 'normal', sound: true, speed: 1, nth: 2, skill: true, rec: false }, lsGet(KEY.opt, {}));
   function saveOpt() { lsSet(KEY.opt, OPT); }
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -93,6 +93,7 @@
     wall: function (v) { if (this.ok('wall', 0.05)) this.tone(320 + Math.random() * 80, 0.05, 'triangle', Math.min(0.06, v / 12000)); },
     click: function () { if (this.ok('click', 0.04)) this.tone(2400, 0.02, 'square', 0.015); },
     spin: function () { if (this.ok('spin', 0.06)) this.tone(700, 0.06, 'square', 0.03, 380); },
+    skill: function () { if (this.ok('skill', 0.08)) this.tone(520, 0.22, 'sawtooth', 0.06, 130); },
     bump: function () { if (this.ok('bump', 0.06)) this.tone(240, 0.16, 'triangle', 0.12, 520); },
     heart: function () { if (this.ok('heart', 0.3)) { this.tone(62, 0.12, 'sine', 0.22, 48); this.tone(58, 0.12, 'sine', 0.16, 44, 0.16); } },
     gate: function () { if (this.ok('gate', 0.3)) { this.tone(180, 0.12, 'square', 0.05, 120); this.tone(660, 0.18, 'triangle', 0.08, 990, 0.05); } },
@@ -179,7 +180,22 @@
     $('btnStart').disabled = !okCount || n > MAXB;
     $('btnStart').querySelector('span').textContent = n > MAXB ? '구슬은 ' + MAXB + '개까지' : !okCount ? '2명 이상 넣어 주세요' : '구슬 ' + n + '개 굴리기';
     lsSet(KEY.names, namesEl.value);
+    paintNth();
   }
+  // N등 뽑기: 몇 등인지 (명단 인원을 넘지 않게 보여 줌)
+  function nthNow(max) { return Math.max(1, Math.min(OPT.nth | 0 || 2, Math.max(2, max))); }
+  function paintNth() {
+    var n = nthNow(parse(namesEl.value).length);
+    $('segNth').textContent = n + '등 뽑기';
+    $('nthRow').hidden = OPT.mode !== 'nth';
+    $('nthVal').textContent = n + '등';
+  }
+  $('nthRow').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var max = parse(namesEl.value).length;
+    OPT.nth = Math.max(1, Math.min(Math.max(2, max), nthNow(max) + (+b.getAttribute('data-d'))));
+    saveOpt(); paintNth();
+  });
   $('chips').addEventListener('click', function (e) {
     var b = e.target.closest('.chip'); if (!b) return;
     var list = parse(namesEl.value); list.splice(+b.getAttribute('data-i'), 1);
@@ -208,7 +224,7 @@
     paint();
   }
   var COURSE_INFO = { quick: '약 15초', normal: '약 25초', long: '약 35초', random: '매번 다른 4구간' };
-  bindSeg('segMode', 'mode');
+  bindSeg('segMode', 'mode', paintNth);
   bindSeg('segCourse', 'course', function () { $('courseInfo').textContent = COURSE_INFO[OPT.course] || ''; renderRoute(); });
   // 코스 구성 미리 보기 (구간 이름표)
   function renderRoute() {
@@ -373,7 +389,7 @@
     g.fillText('S T A R T', W / 2, sp.y0 - 2); g.textAlign = 'left';
 
     // 4) 역전 구간 꾸밈: 대기문 위험 줄무늬 · 막판 구역 표시 · 골인 구멍 빛
-    if (c.gateY) {
+    if (c.shutters.length) {
       g.save(); g.beginPath(); g.rect(W / 2 - 60, c.gateY + 8, 120, 8); g.clip();
       for (var hx = W / 2 - 80; hx < W / 2 + 80; hx += 12) { g.fillStyle = (hx / 12 | 0) % 2 ? 'rgba(255,169,77,.35)' : 'rgba(0,0,0,0)'; g.beginPath(); g.moveTo(hx, c.gateY + 16); g.lineTo(hx + 8, c.gateY + 8); g.lineTo(hx + 14, c.gateY + 8); g.lineTo(hx + 6, c.gateY + 16); g.fill(); }
       g.restore();
@@ -400,7 +416,7 @@
     // 5) 벽: 구역 강조색으로 빛나는 관 + 흰 심
     g.lineCap = 'round';
     c.segs.forEach(function (s) {
-      if (s.kind === 'gate') return;
+      if (s.kind === 'gate' || s.kind === 'box') return;
       if (s.kind === 'side') { g.strokeStyle = '#1d2547'; g.lineWidth = s.t * 2; g.beginPath(); g.moveTo(s.ax, s.ay); g.lineTo(s.bx, s.by); g.stroke(); return; }
       var col = zoneAt((s.ay + s.by) / 2).color;
       g.shadowColor = rgba(col, 0.7); g.shadowBlur = 10 * K;
@@ -410,6 +426,26 @@
       g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = Math.max(0.8, s.t * 0.55);
       g.beginPath(); g.moveTo(s.ax, s.ay); g.lineTo(s.bx, s.by); g.stroke();
     });
+    // 5-1) 마름모 핀 (결승 구간): 원본처럼 속을 채운 빛나는 마름모
+    c.boxes.forEach(function (b) {
+      var col = zoneAt(b.y).color;
+      g.shadowColor = rgba(col, 0.8); g.shadowBlur = 10 * K; g.fillStyle = col;
+      g.beginPath(); g.moveTo(b.x - b.r, b.y); g.lineTo(b.x, b.y - b.r); g.lineTo(b.x + b.r, b.y); g.lineTo(b.x, b.y + b.r); g.closePath(); g.fill();
+      g.shadowBlur = 0;
+    });
+    // 5-2) 광고판 (결승 구간 통로 옆): 어두운 판 + 금빛 네온 테 + 점선 전구 줄
+    if (c.board) {
+      var bd = c.board;
+      g.shadowColor = 'rgba(255,212,59,.75)'; g.shadowBlur = 12 * K;
+      g.fillStyle = '#141a36'; rrect(bd.x, bd.y, bd.w, bd.h, 10); g.fill();
+      g.strokeStyle = '#ffd43b'; g.lineWidth = 2.5; g.stroke(); g.shadowBlur = 0;
+      g.strokeStyle = 'rgba(255,240,180,.7)'; g.lineWidth = 2; g.lineCap = 'round'; g.setLineDash([0.1, 9]);
+      rrect(bd.x + 7, bd.y + 7, bd.w - 14, bd.h - 14, 6); g.stroke(); g.setLineDash([]);
+      g.font = '900 30px ' + font; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.shadowColor = 'rgba(255,212,59,.9)'; g.shadowBlur = 8 * K;
+      g.fillStyle = '#ffe066'; g.fillText(bd.text, bd.x + bd.w / 2, bd.y + bd.h / 2 + 1, bd.w - 30);
+      g.shadowBlur = 0; g.textAlign = 'left';
+    }
     // 6) 핀: 강조색 테 + 흰 몸통
     c.pegs.forEach(function (p) {
       var col = zoneAt(p.y).color;
@@ -485,6 +521,7 @@
   // 순위가 갈리는 순간인지: 1등 뽑기 = 1등 전, 꼴찌 뽑기 = 세 사람 이하 남았을 때, 순서 = 1등 + 마지막 두 사람
   function decisive() {
     if (G.mode === 'first') return G.ranked.length === 0;
+    if (G.mode === 'nth') return G.nth >= G.unique ? G.left.size === 2 : G.ranked.length === G.nth - 1;   // 다음에 들어오는 사람이 당첨
     if (G.mode === 'last') return G.left.size <= 3;   // 꼴찌는 세 사람 남았을 때부터 (탈출 경쟁)
     return G.ranked.length === 0 || G.left.size === 2;
   }
@@ -567,6 +604,32 @@
     }
   }
 
+  /* --- 영상 녹화: 캔버스만 담음 (소리 · 위에 뜨는 글자 · 결과 창은 안 들어감 → 결과는 자막 G.capt 로 그림) --- */
+  var REC = {
+    ok: !!(window.MediaRecorder && cv.captureStream), mr: null, last: null, blob: null,
+    start: function () {
+      this.stop(false); this.blob = null; this.last = null; $('btnVideo').hidden = true;
+      if (!this.ok || !OPT.rec) return;
+      try {
+        var type = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0];
+        var mr = new MediaRecorder(cv.captureStream(30), type ? { mimeType: type, videoBitsPerSecond: 4e6 } : undefined), chunks = [], self = this;
+        mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+        mr.onstop = function () {
+          mr.stream.getTracks().forEach(function (t) { t.stop(); });
+          if (!mr.keep || self.last !== mr) return;   // 버린 판 · 이미 다음 판이 시작됨
+          self.blob = new Blob(chunks, { type: mr.mimeType || type || 'video/webm' });
+          $('btnVideo').hidden = !self.blob.size;
+        };
+        mr.start(); this.mr = this.last = mr;
+      } catch (e) { this.mr = null; }
+    },
+    stop: function (keep) {
+      var mr = this.mr; if (!mr) return;
+      this.mr = null; mr.keep = keep;
+      try { mr.stop(); } catch (e) {}
+    }
+  };
+
   /* --- 판 시작 --- */
   function randSeed() {
     try { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0]; } catch (e) { return (Math.random() * 4294967296) >>> 0; }
@@ -586,7 +649,8 @@
     var seed = randSeed();
     var course = E.buildCourse(OPT.course, seed);
     var world = new E.World(course, entries, seed);
-    G = { list: list, course: course, world: world, marbles: world.marbles, mode: OPT.mode, seed: seed,
+    world.skills = !!OPT.skill;
+    G = { list: list, course: course, world: world, marbles: world.marbles, mode: OPT.mode, seed: seed, nth: nthNow(list.length), capt: null,
           phase: 'count', countT: 3.2, shown: -1, acc: 0, ts: 1, openT: 0, endT: 0, ranked: [], stat: {},
           left: new Set(list.map(function (e) { return e.name; })), shakeCD: 0, unique: list.length, lastZone: '',
           slow: false, deep: false, deepShown: false, lb: 0, hb: 0, enteredFinal: false };
@@ -602,6 +666,7 @@
     sizeView(); buildStatic(); buildSprites(); camButton();
     updateCam(1);
     wake(true);
+    REC.start();
     if (!history.state || history.state.rl !== 'play') history.pushState({ rl: 'play' }, '');
     lastT = performance.now();
     if (!loopOn) { loopOn = true; requestAnimationFrame(loop); }
@@ -609,6 +674,7 @@
 
   function quitGame() {
     G = null; loopOn = false; wake(false);
+    if (REC.mr) REC.stop(false);   // 결과 전에 나가면 버림 (끝난 판의 영상은 결과 창을 닫을 때까지 남음)
     closeSheet('sheetBg');
     $('play').classList.remove('on'); $('setup').classList.add('on');
     hero.start(); refreshSetup();
@@ -660,7 +726,7 @@
     }
 
     if (G.phase === 'run' && !G.enteredFinal) {   // 선두가 역전 구간에 들어오면 알림
-      for (i = 0; i < G.marbles.length; i++) if (!G.marbles[i].done && G.marbles[i].y > G.course.finalY) { G.enteredFinal = true; banner('역전 구간 돌입!', 'final'); break; }
+      for (i = 0; i < G.marbles.length; i++) if (!G.marbles[i].done && G.marbles[i].y > G.course.finalY) { G.enteredFinal = true; banner('결승 구간 돌입!', 'final'); break; }
     }
     if (G.deep && (G.hb -= dt) <= 0) { G.hb = 0.6; SND.heart(); }   // 결승 직전: 심장 박동
     updateCam(dt);
@@ -678,6 +744,7 @@
         case 'click': SND.click(); break;
         case 'spin': SND.spin(); break;
         case 'bump': SND.bump(); ring(e.x, e.y, e.o.r, '#ff8fb1'); burst(e.x, e.y, '#ff8fb1', 5, 160); cam.shake = Math.max(cam.shake, 0.12); break;
+        case 'skill': SND.skill(); parts.push({ x: e.x, y: e.y, r: e.r, life: 0.45, t: 0, c: e.m.color, k: 2 }); cam.shake = Math.max(cam.shake, 0.1); break;
         case 'nudge': burst(e.x, e.y, '#ffffff', 6, 80); break;
         case 'shake': SND.shake(); cam.shake = 0.5; break;
         case 'gate': SND.gate(); burst(e.x, e.y + 6, '#ffa94d', 12, 160); if (G.phase === 'run') banner('대기문 열림 · ' + e.n + '개 출발', 'gate'); break;
@@ -712,7 +779,8 @@
     // 가운데 알림 (앞쪽 3명 + 정해지는 순간)
     var big = G.unique <= 12 || place <= 3 || G.left.size <= 1;
     if (big) {
-      var label = G.mode === 'last' ? '통과!' : G.mode === 'first' ? (place === 1 ? '🎉 1등!' : place + '등') : place + '등';
+      var hit = G.mode === 'first' ? place === 1 : G.mode === 'nth' && place === G.nth;
+      var label = G.mode === 'last' ? '통과!' : hit ? '🎉 ' + place + '등!' : place + '등';
       var p = document.createElement('div');
       p.innerHTML = '<i style="background:' + m.color + '"></i>' + esc(m.name) + ' <small>' + label + '</small>';
       var pop = $('pop'); pop.appendChild(p);
@@ -725,11 +793,18 @@
     var done = false, tail = 0;
     if (G.mode === 'first') done = G.ranked.length >= 1;
     else if (G.mode === 'last') done = G.left.size <= 1;
+    else if (G.mode === 'nth') done = G.ranked.length >= G.nth || (G.nth >= G.unique && G.left.size <= 1);
     else {
       done = G.left.size === 0;
       if (G.left.size === 1) { G.tailT = (G.tailT || 0) + dt; if (G.tailT > 8) done = true; }   // 마지막 한 명이 오래 걸리면 그대로 확정
     }
-    if (done && !G.endT) { G.endT = G.world.t; G.phase = 'end'; setTimeout(showResult, G.mode === 'order' ? 900 : 1300); }
+    if (done && !G.endT) {
+      if (REC.mr) {   // 녹화 중이면 결과를 캔버스에도 적음 (위 글자 · 결과 창은 영상에 안 들어가서)
+        var o = finalOrder(), wn = winnerOf(o);
+        G.capt = wn ? '🎉 ' + wn.title + ' · ' + wn.e.name : o.slice(0, 3).map(function (e, i) { return (i + 1) + '등 ' + e.name; }).join('  ');
+      }
+      G.endT = G.world.t; G.phase = 'end'; setTimeout(showResult, G.mode === 'order' ? 900 : 1300);
+    }
   }
 
   /* --- 그리기 --- */
@@ -850,9 +925,9 @@
       var q = parts[i]; q.t += dt;
       if (q.t >= q.life) { parts[i] = parts[parts.length - 1]; parts.pop(); continue; }
       var al = 1 - q.t / q.life;
-      if (q.k === 1) {
+      if (q.k) {   // 1 = 범퍼 고리, 2 = 스킬 충격파(반지름 q.r 까지 퍼짐)
         ctx.strokeStyle = q.c; ctx.globalAlpha = al; ctx.lineWidth = 3 * s;
-        ctx.beginPath(); ctx.arc(sx(q.x), sy(q.y), (q.r + 4 + (1 - al) * 18) * s, 0, 6.283); ctx.stroke();
+        ctx.beginPath(); ctx.arc(sx(q.x), sy(q.y), (q.k === 1 ? q.r + 4 + (1 - al) * 18 : R + (1 - al) * q.r) * s, 0, 6.283); ctx.stroke();
       } else {
         q.vy += 600 * dt; q.x += q.vx * dt; q.y += q.vy * dt;
         ctx.fillStyle = q.c; ctx.globalAlpha = al;
@@ -869,6 +944,12 @@
     if (G.lb > 0.01) {   // 결승 직전: 위아래 검은 띠
       var bh = G.lb * V.ch * 0.075;
       ctx.fillStyle = '#000'; ctx.fillRect(0, 0, V.vw, bh); ctx.fillRect(0, V.ch - bh, V.vw, bh);
+    }
+    if (G.capt) {   // 녹화용 결과 자막
+      ctx.font = '800 20px Pretendard Variable, Pretendard, -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      var cw = Math.min(V.vw - 16, ctx.measureText(G.capt).width + 32), cy = V.ch * 0.2;
+      ctx.fillStyle = 'rgba(14,18,32,.82)'; ctx.fillRect(V.vw / 2 - cw / 2, cy - 22, cw, 44);
+      ctx.fillStyle = '#fff'; ctx.fillText(G.capt, V.vw / 2, cy + 1, cw - 16); ctx.textAlign = 'left';
     }
     ctx.restore();
 
@@ -911,7 +992,7 @@
     var z = G.course.zones, name = '';
     for (var i = 0; i < z.length; i++) if (cam.y >= z[i].y) name = z[i].name;
     if (cam.mode === 'all') name = '전체 코스';
-    if (G.slow) name = G.deep ? '🎬 결승 직전 · 슬로' : '🎬 역전 구간 · 슬로';
+    if (G.slow) name = G.deep ? '🎬 결승 직전 · 슬로' : '🎬 결승 구간 · 슬로';
     if (hudCache.z !== name) { $('hudZone').textContent = name; hudCache.z = name; }
   }
 
@@ -925,14 +1006,22 @@
     });
     return out.concat(rest);
   }
+  // 뽑기 방식이면 당첨자 {i 순번, e 사람, title, sub}, 순서 정하기면 null
+  function winnerOf(order) {
+    var i = G.mode === 'first' ? 0 : G.mode === 'last' ? order.length - 1 : G.mode === 'nth' ? G.nth - 1 : -1;
+    if (i < 0 || !order[i]) return null;
+    return { i: i, e: order[i], title: (G.mode === 'last' ? '꼴찌' : (i + 1) + '등') + ' 당첨',
+             sub: G.mode === 'first' ? '가장 먼저 들어온 사람' : G.mode === 'last' ? '가장 늦게 남은 사람' : (i + 1) + '번째로 들어온 사람' };
+  }
   function showResult() {
     if (!G) return;
-    var order = finalOrder(), win = null, title = '순서 결과', hl = -1;
-    if (G.mode === 'first') { win = order[0]; title = '1등 당첨'; hl = 0; }
-    else if (G.mode === 'last') { win = order[order.length - 1]; title = '꼴찌 당첨'; hl = order.length - 1; }
-    $('resTitle').textContent = title;
+    var order = finalOrder(), wn = winnerOf(order), win = wn && wn.e, hl = wn ? wn.i : -1;
+    G.win = wn;
+    $('resTitle').textContent = wn ? wn.title : '순서 결과';
     if (window.JMB_FX) { JMB_FX.confetti({ y: 0.3 }); JMB_FX.haptic('win'); }   // 🎉 결과 (../fx.js)
-    $('resWin').innerHTML = win ? '<div class="win"><span class="ball" style="background:' + win.color + '"></span><div><small>' + (G.mode === 'first' ? '가장 먼저 들어온 사람' : '가장 늦게 남은 사람') + '</small><b>' + esc(win.name) + '</b></div></div>' : '';
+    var rec = REC.mr;
+    if (rec) setTimeout(function () { if (REC.mr === rec) REC.stop(true); }, 700);   // 그 사이 다시 굴렸으면 새 녹화는 건드리지 않음
+    $('resWin').innerHTML = win ? '<div class="win"><span class="ball" style="background:' + win.color + '"></span><div><small>' + wn.sub + '</small><b>' + esc(win.name) + '</b></div></div>' : '';
     $('resList').innerHTML = order.map(function (e, i) {
       var label = G.mode === 'last' && i === order.length - 1 ? '꼴찌' : e.t == null ? '—' : e.t.toFixed(2) + '초';
       return '<li class="' + (i === hl ? 'hl' : '') + '" style="animation-delay:' + Math.min(i * 0.06, 1.2) + 's"><span class="n">' + (i + 1) + '</span><i style="background:' + e.color + '"></i><span>' + esc(e.name) + '</span><small>' + label + '</small></li>';
@@ -945,13 +1034,23 @@
 
   $('btnCopy').onclick = function () {
     if (!G || !G.order) return;
-    var head = G.mode === 'first' ? '🎯 1등 당첨: ' + G.order[0].name : G.mode === 'last' ? '🎯 꼴찌 당첨: ' + G.order[G.order.length - 1].name : '🎲 순서 룰렛 결과';
+    var head = G.win ? '🎯 ' + G.win.title + ': ' + G.win.e.name : '🎲 순서 룰렛 결과';
     var txt = head + '\n' + G.order.map(function (e, i) { return (i + 1) + '. ' + e.name; }).join('\n');
     var done = function () { toast('결과를 복사했어요'); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { fallbackCopy(txt); done(); });
     else { fallbackCopy(txt); done(); }
   };
   function fallbackCopy(t) { var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} ta.remove(); }
+  $('btnVideo').onclick = function () {
+    if (!REC.blob) return;
+    var type = REC.blob.type.split(';')[0] || 'video/webm', name = '순서룰렛.' + (/mp4/.test(type) ? 'mp4' : 'webm');
+    var f = null; try { f = new File([REC.blob], name, { type: type }); } catch (e) {}
+    if (f && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; }
+    var a = document.createElement('a'); a.href = URL.createObjectURL(REC.blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+    toast('영상을 저장했어요');
+  };
   $('btnAgain').onclick = function () { if (G) startGame(G.list); };
   $('btnEdit').onclick = function () { history.back(); };
   $('btnQuit').onclick = function () { history.back(); };
@@ -1046,6 +1145,14 @@
   $('btnMeet').hidden = !CLUB.meet;
   $('btnPick').hidden = !CLUB.members.length;
   if (CLUB.meet) $('btnMeet').title = (CLUB.meet.title || '최근 모임') + ' · ' + CLUB.meet.names.length + '명';
+  function bindTog(id, key) {
+    var b = $(id);
+    function paint() { b.classList.toggle('on', !!OPT[key]); b.setAttribute('aria-pressed', !!OPT[key]); }
+    b.onclick = function () { OPT[key] = !OPT[key]; saveOpt(); paint(); };
+    paint();
+  }
+  bindTog('optSkill', 'skill'); bindTog('optRec', 'rec');
+  $('optRec').hidden = !REC.ok;
   sndIcon(); renderRecent(); refreshSetup(); hero.start();
   window.JMB_ROULETTE = { ver: VER, get game() { return G; }, cam: cam, parse: parse };
 })();

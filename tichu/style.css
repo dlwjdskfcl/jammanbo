@@ -109,7 +109,7 @@ a.ad:active { transform: scale(.99); }
 .table-list th, .table-list td { padding: 9px 6px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
 .table-list th { color: var(--muted); font-size: 12px; font-weight: 700; }
 .table-list th:nth-child(2), .table-list td:nth-child(2) { text-align: left; }
-.table-list td.n { text-align: left; max-width: 110px; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.table-list td.n { text-align: left; max-width: 132px;   /* 110 + 썸네일 16px + 간격 (1.31.1 — 안 늘리면 이름이 … 로 잘림) */ overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
 .table-list tr.me td { background: rgba(245,179,1,.08); }
 .medal { font-size: 16px; }
 .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -449,6 +449,7 @@ body.ingame .toasts { top: auto; bottom: calc(var(--ch) + 150px); }
 .px { display: block; flex: none; width: calc(16px * var(--k, 2)); height: calc(16px * var(--k, 2)); background-repeat: no-repeat; image-rendering: pixelated; }
 .px.ch { background-image: url(chars16.png?v=1.30.0); background-size: calc(160px * var(--k, 2)) calc(96px * var(--k, 2)); background-position: calc(var(--cx) * var(--k, 2) * -1px) calc(var(--cy) * var(--k, 2) * -1px); }
 .px.bt { background-image: url(bots16.png?v=1.29.0); background-size: calc(160px * var(--k, 2)) calc(32px * var(--k, 2)); background-position: calc(var(--cx) * var(--k, 2) * -1px) 0; }
+.px.in { display: inline-block; --k: 1; vertical-align: -3px; margin-right: 5px; }   /* 랭킹 표 안 (그림이 없으면 빈 칸) */
 .av.pxav { --k: 2; overflow: visible; }
 .av.pxav.A { background: linear-gradient(135deg, #cfe0ff, #8fb0f5); } .av.pxav.B { background: linear-gradient(135deg, #ffd0dc, #f59ab4); }
 .av.sm.pxav { --k: 1; }
