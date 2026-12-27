@@ -1,0 +1,252 @@
+/* 해골 해적단 — 게임판 모양. 바다색 판 위에 나무 탁자, 그 위에 카드. 탁자 틀 · 색은 table.css */
+.g-skull{
+  --cream:#F8EFD9; --ink:#1B1512; --gold:var(--color-primary); --good:var(--color-success-text); --bad:var(--color-danger-text);
+  container:g/size;position:relative;word-break:keep-all
+}
+@media (max-height:330.98px){.g-skull{height:420px}}   /* 껍데기가 보통 스크롤로 돌아갈 때 */
+.g-skull .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* 틀. --hh 손패 카드 높이. 세로: 위에서 아래로 한 줄 · 가로: 왼쪽 참가자, 오른쪽 탁자와 손패 */
+.g-skull .w{position:absolute;inset:0;display:grid;gap:4px;padding:0 6px 4px;--hh:clamp(80px,19cqh,190px);--up:7px;--ah:56px;
+  grid-template:"mt" 44px "ps" auto "tb" minmax(0,1fr) "ac" var(--ah) "hd" auto/minmax(0,1fr)}
+.g-skull .mt{grid-area:mt}
+
+/* 참가자 */
+.g-skull .ps{grid-area:ps;display:grid;grid-template-columns:repeat(var(--pc),minmax(0,1fr));gap:4px}
+.g-skull .p{position:relative;display:grid;grid-template:"nx nx" 20px "wb wb" 16px "em sc" 18px/auto 1fr;align-items:center;gap:0 4px;padding:2px 5px 3px;border-left:4px solid var(--c);font-variant-numeric:tabular-nums}
+.g-skull .p.on{--good:#0B5B2C;--bad:#9A1D12;--gold:#7A4B00}
+.g-skull .nx{grid-area:nx;display:flex;align-items:center;gap:4px;min-width:0}
+.g-skull :is(.nx,.nn) b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.g-skull .od{flex:none;display:inline-grid;place-items:center;min-width:16px;height:16px;border-radius:8px;border:1px solid currentColor;font:700 12px/1 var(--font-sans)}
+.g-skull .od.lead{min-width:18px;height:18px;border-radius:9px;border-color:var(--ink);background:var(--color-primary);color:var(--ink)}
+.g-skull .wb{grid-area:wb}
+.g-skull .wb b{font-size:14px}
+.g-skull .p em{grid-area:em;font-weight:700;font-style:normal}
+.g-skull .p em.ok{color:var(--good)}
+.g-skull .p em.over{color:var(--bad);text-decoration:underline}
+.g-skull .p em.off{position:absolute;right:0;top:0;padding:1px 5px;background:var(--ink);color:#fff}
+.g-skull .sc{grid-area:sc;text-align:right}
+.g-skull .sc b{color:var(--gold);font-weight:700}
+
+/* 카드: 크기는 --cw 하나로. 그림 안의 글자도 함께 커짐(폭 52px 이면 12px) */
+:is(.g-skull,.g-skull-sheet) .c{display:block;width:var(--cw);height:auto;aspect-ratio:100/142;border-radius:calc(var(--cw)*.08);stroke:none;font-family:var(--font-sans);font-variant-numeric:tabular-nums}
+:is(.g-skull,.g-skull-sheet) .c text{text-anchor:middle;font-weight:800;font-size:24px;fill:#2B1B0C;stroke:none}
+:is(.g-skull,.g-skull-sheet) .c .bd text{font-size:27px;letter-spacing:-.5px}
+:is(.g-skull,.g-skull-sheet) .c.s0 .bd text{fill:#12300F}:is(.g-skull,.g-skull-sheet) .c.s1 .bd text{fill:#3A2600}:is(.g-skull,.g-skull-sheet) .c.s2 .bd text{fill:#2E1248}:is(.g-skull,.g-skull-sheet) .c.s3 .bd text{fill:#F6CC68}
+:is(.g-skull,.g-skull-sheet) .c .rb{font-size:23px;letter-spacing:-1px}
+:is(.g-skull,.g-skull-sheet) .c .tg rect{fill:#FFF6DC;stroke:#7D5C26;stroke-width:1.6}
+:is(.g-skull,.g-skull-sheet) .c .tg text{font-size:23px;letter-spacing:-1px}
+:is(.g-skull,.g-skull-sheet) .ic{width:18px;height:18px;flex:none;stroke:none}
+
+/* 탁자 */
+.g-skull .tb{grid-area:tb;container:tb/size;display:flex;flex-direction:column;min-height:0;border-radius:var(--radius-card);background:#3A2A1F repeating-linear-gradient(90deg,transparent 0 70px,#2C1F16 70px 72px);overflow:hidden}
+.g-skull .tt{flex:none;height:44px;padding:4px 6px 0;text-align:center;font-size:14px;line-height:20px;white-space:nowrap}
+.g-skull .tt h3{overflow:hidden;text-overflow:ellipsis;font:600 14px/20px var(--font-sans)}
+.g-skull .tt h3 b{color:var(--gold)}
+.g-skull .tt p{letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis}
+.g-skull .led .ic{margin-right:4px;vertical-align:-4px}
+.g-skull .ts{--sh:24px;--k:var(--m);--r:var(--q);--cw:min((100cqw - 4px)/var(--k) - 8px,((100cqh - 48px - var(--sh))/var(--r) - 15px)/1.42,190px);flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--k),minmax(0,calc(var(--cw) + 24px)));justify-content:center;align-content:center;gap:5px 0}
+.g-skull .ts li{position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;min-width:0;padding-top:2px}
+.g-skull .pc{display:block}
+.g-skull .none{display:grid;place-items:center;width:var(--cw);aspect-ratio:100/142;border:2px dashed #A78C6E;border-radius:calc(var(--cw)*.08);font-size:12px;font-weight:600;line-height:16px;text-align:center}
+.g-skull .nn{position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;max-width:calc(100% - 2px);margin-top:-12px;padding:1px 6px 1px 4px;border-radius:var(--radius-mark);background:var(--color-surface);box-shadow:inset 0 -2px 0 var(--c),0 0 0 1px #0009;font-size:12px;line-height:18px;white-space:nowrap}
+.g-skull .win .c{outline:4px solid var(--gold);outline-offset:-1px}
+.g-skull .win .nn{margin-top:-30px;background:var(--gold);color:var(--ink)}
+.g-skull .nn em{font-style:normal;font-weight:800}
+.g-skull .nn span{display:flex;align-items:center;gap:3px;max-width:100%}
+.g-skull .wn{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);padding:1px 6px;border-radius:var(--radius-mark);background:var(--gold);box-shadow:0 0 0 1px var(--ink);color:var(--ink);font:700 12px/16px var(--font-sans);white-space:nowrap;text-align:center}
+.g-skull .st{flex:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 12px;min-height:24px;padding:2px 4px;background:#0005;font-size:12px;line-height:20px;white-space:nowrap}
+.g-skull .st span{display:inline-flex;align-items:center;gap:3px;color:var(--gold)}
+.g-skull .st b{display:inline-flex;align-items:center;gap:3px;color:var(--cream);font-weight:600}
+.g-skull .st .ic{display:none}
+
+/* 비딩 · 능력 고르기 */
+.g-skull .mid{flex:1;min-height:0;display:grid;align-content:center;justify-items:center;gap:4px;padding:4px 8px;text-align:center;font-size:14px;line-height:20px}
+.g-skull .mid h3{font:700 16px/22px var(--font-sans)}
+.g-skull .nbs{display:grid;grid-template-columns:repeat(var(--bc),minmax(0,84px));justify-content:center;gap:5px;width:100%;margin-top:4px}
+.g-skull .nb{min-width:44px;min-height:48px;padding:3px 0;border:0;border-radius:var(--radius-control);background:var(--cream);color:var(--ink);font:800 20px/22px var(--font-sans);font-variant-numeric:tabular-nums}
+.g-skull .nb small{display:block;color:inherit;font:600 12px/16px var(--font-sans)}
+.g-skull .nbs.who{grid-template-columns:repeat(var(--bc),minmax(0,120px))}
+.g-skull .nb .el{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;padding:0 4px;overflow:hidden;overflow-wrap:anywhere;font-size:14px;line-height:18px}
+.g-skull .nb[aria-pressed=true]{background:var(--gold);box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--gold)}
+.g-skull .dcs{--cw:min((100cqw - 12px)/var(--k) - 8px,((100cqh - 88px)/var(--r) - 10px)/1.42,130px);display:grid;grid-template-columns:repeat(var(--k),calc(var(--cw) + 6px));justify-content:center;gap:6px 0}
+.g-skull .dc{position:relative;display:grid;justify-items:center;padding:0;border:0;background:none}
+.g-skull .dc[aria-pressed=true] .c{outline:4px solid var(--gold);outline-offset:-1px}
+.g-skull .dc[aria-pressed=true]::after{content:"버림";position:absolute;right:4px;bottom:4px;padding:1px 6px;border-radius:var(--radius-mark);background:#A2111D;color:#fff;font:700 12px/18px var(--font-sans)}
+:is(.g-skull,.g-skull-sheet) .mx{display:grid;gap:4px;width:min(100%,460px)}
+:is(.g-skull,.g-skull-sheet) .mx p{display:grid;grid-template-columns:22px repeat(14,minmax(0,1fr));align-items:center;gap:1px}
+:is(.g-skull,.g-skull-sheet) .mx :is(b,i){display:grid;place-items:center;height:24px;border-radius:var(--radius-mark);font:700 12px/1 var(--font-sans);font-variant-numeric:tabular-nums}
+:is(.g-skull,.g-skull-sheet) .mx i{border:1px dashed #8F8A80}
+:is(.g-skull,.g-skull-sheet) .mx .s0{background:#8FD07C;color:#12300F}:is(.g-skull,.g-skull-sheet) .mx .s1{background:#FFD54A;color:#3A2600}:is(.g-skull,.g-skull-sheet) .mx .s2{background:#D6BDEB;color:#2E1248}:is(.g-skull,.g-skull-sheet) .mx .s3{background:#17151A;color:#F6CC68;box-shadow:inset 0 0 0 1px #E2B24A}
+:is(.g-skull,.g-skull-sheet) .mx .ms{display:block;font-size:14px;line-height:20px}
+
+/* 할 일 줄 */
+.g-skull .ac{grid-area:ac}
+.g-skull .ac [data-busy]{position:relative}
+.g-skull .ac [data-busy]::after{content:"보내는 중";position:absolute;inset:0;display:grid;place-items:center;border-radius:inherit;background:var(--color-surface-alt);opacity:0;animation:skull-busy 0s .4s forwards}
+@keyframes skull-busy{to{opacity:1}}
+
+/* 손패: 단추 폭 = 드러나는 폭(겹쳐도 누를 곳이 겹치지 않음). 카드가 많으면 카드를 줄여 32px 이상 드러냄 */
+.g-skull .hd{grid-area:hd;container-type:inline-size;display:flex;justify-content:center;align-items:flex-end;height:calc(var(--hh) + var(--up) + 1px)}
+.g-skull .swap .hd{display:none}
+.g-skull .hc{--cw:min(var(--hh)/1.42,max(52px,100cqw - (var(--all) - 1)*32px));position:relative;z-index:0;flex:none;width:min(var(--cw) + 6px,(100cqw - var(--cw))/var(--j));padding:0;border:0;background:none;text-align:left}
+.g-skull .hc:last-child{width:var(--cw)}
+/* 내 차례: 낼 수 있는 카드에 노란 테 */
+.g-skull .go .hc:not(.no) .c{outline:2px solid var(--gold);outline-offset:-1px}
+.g-skull .hc[aria-pressed=true] .c{outline:4px solid var(--gold)!important;outline-offset:-1px}
+.g-skull .hc.no .c{filter:brightness(.5) saturate(.6)}
+.g-skull .hc:focus-visible{z-index:1;outline:0;box-shadow:none}
+.g-skull .hc:focus-visible .c{outline:3px solid #fff;outline-offset:2px}
+
+/* 카드 효과 층: 누르기를 막지 않음. 조각은 skull.js bit() 가 만들고 끝나면 지움 */
+.g-skull .fxl{position:absolute;inset:0;z-index:6;overflow:hidden;pointer-events:none}
+.g-skull .fxl>i{position:absolute;display:block;font-style:normal;will-change:transform,opacity}
+.g-skull .fxl .rg{border:4px solid currentColor;border-radius:50%}
+.g-skull .fxl .bt{border-radius:2px}
+.g-skull .fxl .sl{height:7px;border-radius:50%;background:linear-gradient(90deg,transparent,#fff 25% 75%,transparent);box-shadow:0 0 10px #FFD98A}
+.g-skull .fxl .ik{border-radius:50%;background:radial-gradient(#1A0713 40%,#3B1430 62%,transparent 70%)}
+.g-skull .fxl .wv{background:linear-gradient(100deg,transparent,#A9C6D4 30%,#FCFEFF 55%,#7FA6B8 75%,transparent)}
+.g-skull .fxl .sh{overflow:hidden;border-radius:6px}
+.g-skull .fxl .sh b{position:absolute;inset:-20% auto -20% 0;width:45%;background:linear-gradient(90deg,transparent,#fffc,transparent);animation:skull-shine .6s ease-in-out both}
+@keyframes skull-shine{from{transform:translateX(-120%) rotate(18deg)}to{transform:translateX(320%) rotate(18deg)}}
+.g-skull .fxl .wd{padding:2px 12px;border-radius:var(--radius-control);background:var(--ink);box-shadow:0 0 0 2px var(--gold);color:var(--gold);font:800 16px/24px var(--font-sans);white-space:nowrap}
+.g-skull .fxl .wd.big{padding:8px 20px;font-size:clamp(20px,6cqw,30px);line-height:1.35}
+.g-skull .fxl .wd b{color:#fff}
+
+/* 구경 · 라운드 결과 */
+.g-skull .w:is(.see,.end) :is(.ac,.hd),.g-skull .w.end .ps{display:none}
+.g-skull .w.end{grid-template:"mt" 44px "tb" minmax(0,1fr)/minmax(0,1fr)}
+.g-skull .w.end .tb{display:block;padding:8px;overflow-y:auto;background:var(--color-surface);color:var(--color-text)}
+.g-skull .tb>h3{text-align:center;font-size:16px;line-height:22px}
+.g-skull .rt{width:100%;max-width:760px;margin:0 auto;table-layout:fixed;border-collapse:collapse;font-size:14px;line-height:18px;font-variant-numeric:tabular-nums}
+.g-skull .rt :is(th,td){padding:3px 4px;border-bottom:1px solid var(--color-border);text-align:right;white-space:nowrap}
+.g-skull .rt thead th{color:var(--color-text-muted);font-weight:600;font-size:12px}
+.g-skull .rt th{width:60px}
+.g-skull .rt :is(td,th):first-child{width:32px;padding-inline:0;text-align:center}
+.g-skull .rt th div span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g-skull .rt :is(td,th):nth-child(2){width:auto;text-align:left;white-space:normal;font-weight:600}
+.g-skull .rt th div{display:flex;align-items:center;gap:6px;min-width:0}
+.g-skull .rt small{display:block;font-weight:400;font-size:12px;line-height:16px}
+.g-skull .rt .me{background:var(--color-primary-soft)}
+.g-skull .rt td:last-child b{font-size:16px}
+:is(.g-skull,.g-skull-sheet) .good{color:var(--color-success-text)!important}
+:is(.g-skull,.g-skull-sheet) .bad:is(small,span){color:var(--color-danger-text)!important}
+:is(.g-skull,.g-skull-sheet) .av{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--c);color:#fff;font:600 12px/1 var(--font-sans)}
+
+/* 폰 세로에서 높이가 넉넉할 때: 세기 순서를 두 줄로 크게 */
+@container g (min-height:640px){
+  .g-skull .st{flex-direction:column;padding:4px;font-size:14px;line-height:22px}
+  .g-skull .st .ic{display:block}
+  .g-skull .ts{--sh:52px}
+}
+/* 작은 폰: 줄을 촘촘하게 */
+@container g (max-height:600px) and (max-aspect-ratio:5/4){
+  .g-skull .w{gap:3px;--hh:clamp(80px,16cqh,96px);--ah:46px}
+  .g-skull .ac{padding-block:0}
+  .g-skull .ac .btn{min-height:44px}
+  .g-skull .p{grid-template-rows:17px 15px 15px;padding-block:0 1px}
+  .g-skull .st{min-height:20px;padding:0 4px}
+  .g-skull .tt{height:42px;padding-top:2px}
+  .g-skull .ts{--sh:12px;row-gap:1px;align-content:start}
+  .g-skull .mid{gap:2px}
+  .g-skull .nb{min-height:44px}
+}
+/* 더 작은 화면에 5명 이상이면 까닭 · 세기 줄을 빼고 카드를 키움 */
+@container g (max-height:500px) and (max-aspect-ratio:5/4){
+  .g-skull .many :is(.st,.tt p){display:none}
+  .g-skull .many .tt{height:24px}
+  .g-skull .many .ts{--sh:-28px}
+  .g-skull .many .p{grid-template:"nx em" 18px "wb wb" 16px/minmax(0,1fr) auto}
+  .g-skull .many .sc{display:none}
+  .g-skull .many .rt :is(th,td){padding-block:0}
+}
+/* 폭 320 안팎: 4칸은 두 줄로, 5명 이상은 글자 사이를 좁힘 */
+@container g (max-width:339.98px){
+  .g-skull .rt th{width:42px}
+  .g-skull .rt :is(th,td){padding-block:1px;padding-inline:2px}
+  .g-skull .w:not(.many) .ps:has(>:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g-skull .many .p{gap:0 2px;padding-inline:7px 2px;letter-spacing:-.06em}
+}
+/* 탁자가 아주 낮으면 비딩 단추만 */
+@container tb (max-height:185px){.g-skull .mid:has(.nbs)>p{display:none}}
+/* 태블릿 세로 */
+@container g (min-width:700px) and (max-aspect-ratio:5/4){
+  .g-skull .ps{grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+  .g-skull .st{flex-direction:row;gap:0 28px}
+  .g-skull .ts{--sh:32px}
+  .g-skull .p{grid-template-rows:22px 20px 20px;padding-right:4px;font-size:13px}
+}
+/* 가로 */
+@container g (min-aspect-ratio:5/4){
+  .g-skull .w:not(.end){grid-template:"mt tb" 44px "ps tb" minmax(0,1fr) "ps ac" 56px "ps hd" auto/clamp(200px,22cqw,300px) minmax(0,1fr);column-gap:8px}
+  .g-skull .ps{grid-template-columns:minmax(0,1fr);align-content:start}
+  .g-skull .p{grid-template:"nx sc" minmax(16px,auto) "wb em" minmax(16px,auto)/minmax(0,1fr) auto;padding-block:1px}
+  .g-skull .p em{text-align:right}
+  .g-skull .p em.off{right:auto;left:0;top:auto;bottom:0}
+  .g-skull .ts{--k:var(--n);--r:1}
+}
+@container g (min-aspect-ratio:5/4) and (min-height:480px){
+  .g-skull .p{padding:7px 10px;font-size:14px;line-height:20px}
+  .g-skull .wb b,.g-skull .nx b{font-size:15px}
+  .g-skull .st{flex-direction:row;gap:0 28px;font-size:14px;line-height:24px}
+  .g-skull .ts{--sh:32px}
+  .g-skull .nn{font-size:14px;line-height:20px;margin-top:-13px}
+  .g-skull .win .nn{margin-top:-33px}
+  .g-skull .mid{gap:8px}
+  .g-skull .w{--hh:clamp(120px,24cqh,220px)}
+  .g-skull .nbs{grid-template-columns:repeat(auto-fit,72px);gap:10px}
+}
+/* 눕힌 폰: 할 일 칸을 손패 옆으로 */
+@container g (min-aspect-ratio:5/4) and (max-height:479.98px){
+  .g-skull .w:not(.end){--hh:96px;grid-template:"mt tb tb" 44px "ps tb tb" minmax(0,1fr) "ps hd ac" auto/236px minmax(0,1fr) 190px}
+  .g-skull .w.see{grid-template:"mt tb" 44px "ps tb" minmax(0,1fr)/236px minmax(0,1fr)}
+  .g-skull .mx :is(b,i){height:20px}
+  .g-skull .mx{width:min(100%,560px);gap:3px}
+  .g-skull .mid{gap:2px}
+  .g-skull .ac{flex-wrap:wrap;align-content:center;justify-content:flex-end}
+  .g-skull .ac p{flex:1 0 100%}
+  .g-skull .st{flex-direction:row}
+  .g-skull .st .ic{display:block}
+  .g-skull .ps{gap:2px}
+  .g-skull .mt .btn{padding:0 6px}
+  .g-skull .mt .bs{display:none}
+  .g-skull .nbs{grid-template-columns:repeat(auto-fit,48px)}
+  .g-skull .rt small{display:inline;margin-left:8px}
+  .g-skull .rt th div{display:inline-flex}
+  .g-skull .rt :is(th,td){padding-block:1px}
+}
+
+/* 좁은 가로(667 안팎): 할 일 줄은 탁자와 손패 사이 */
+@container g (min-aspect-ratio:5/4) and (max-height:479.98px) and (max-width:759.98px){
+  .g-skull .w:not(.end,.see){--hh:88px;gap:2px 8px;grid-template:"mt tb" 44px "ps tb" minmax(0,1fr) "ps ac" 44px "ps hd" auto/236px minmax(0,1fr)}
+  .g-skull .ac{flex-wrap:nowrap;padding-block:0}
+  .g-skull .ac p{flex:1}
+  .g-skull .ac .btn{min-height:44px}
+}
+
+/* 창 안 (지난 트릭 · 점수표) */
+.g-skull-sheet{display:grid;gap:16px}
+.g-skull-sheet>p,.g-skull-sheet .tk p,.g-skull-sheet ul{font-size:14px;line-height:1.6}
+.g-skull-sheet .tk{display:grid;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--color-border)}
+.g-skull-sheet .tk ol{display:flex;flex-wrap:wrap;gap:8px 6px}
+.g-skull-sheet .tk li{--cw:58px;width:68px;display:grid;justify-items:center;gap:4px;padding-top:4px}
+.g-skull-sheet .nn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:16px}
+.g-skull-sheet .win .c{outline:4px solid #C98F12;outline-offset:-1px}
+.g-skull-sheet .win .nn{font-weight:700;text-decoration:underline}
+.g-skull-sheet .sx{overflow-x:auto}
+.g-skull-sheet .sb{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums}
+.g-skull-sheet .sb :is(th,td){min-width:76px;padding:6px;border-bottom:1px solid var(--color-border);text-align:right;vertical-align:top}
+.g-skull-sheet .sb tr>:first-child{position:sticky;left:0;min-width:56px;background:var(--color-surface);text-align:left}
+.g-skull-sheet .sb thead th{font-weight:600;overflow-wrap:anywhere}
+.g-skull-sheet .sb :is(td>*,th small){display:block;white-space:nowrap}
+.g-skull-sheet .sb thead .av{margin-right:4px}
+.g-skull-sheet .sb .me{background:var(--color-primary-soft)}
+
+@media (prefers-reduced-motion:no-preference){
+  .g-skull .ts li.new .pc{animation:skull-in var(--motion-base) var(--ease-standard)}
+  @keyframes skull-in{from{transform:translateY(16px);opacity:0}}
+}
+
+/* 지금 할 일과 상관없는 곳은 옅게 (skull.js focus) */
+.g-skull :is(.p){transition:opacity .2s}
+@media (prefers-reduced-motion:reduce){.g-skull :is(.p){transition:none}}
